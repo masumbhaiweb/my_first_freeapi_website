@@ -7,6 +7,23 @@ function App() {
   });
   const [input, setInput] = useState('');
 
+  const [theme, setTheme] = useState(() => {
+    const stored = localStorage.getItem('theme');
+    return stored ? stored : 'light';
+  });
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
   const addTask = () => {
     const trimmed = input.trim();
     if (!trimmed) return;
@@ -30,19 +47,30 @@ function App() {
     <div style={{ maxWidth: '600px', margin: '2rem auto', padding: '1rem', fontFamily: 'system-ui, sans-serif' }}>
       <h1 style={{ textAlign: 'center', marginBottom: '1rem' }}>Simple To-Do</h1>
 
+      <div style={{ marginBottom: '1rem' }}>
+        <button
+          onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
+          style={{
+            padding: '0.5rem 1rem',
+            fontSize: '1rem',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            background: theme === 'dark' ? '#6366f1' : '#e5e7eb',
+            color: theme === 'dark' ? 'white' : '#1f2937',
+          }}
+        >
+          {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+        </button>
+      </div>
+
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
         <input
           type="text"
           value={input}
           onChange={e => setInput(e.target.value)}
           placeholder="What needs to be done?"
-          style={{
-            flex: 1,
-            padding: '0.5rem',
-            fontSize: '1rem',
-            border: '1px solid #ccc',
-            borderRadius: '4px',
-          }}
+          style={{ flex: 1, padding: '0.5rem', fontSize: '1rem', border: '1px solid #ccc', borderRadius: '4px' }}
         />
         <button
           onClick={addTask}
